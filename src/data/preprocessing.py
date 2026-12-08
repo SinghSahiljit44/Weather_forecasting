@@ -24,18 +24,6 @@ COLUMNS = (
 
 WET_MM = 1.0  # a "wet day" has at least 1 mm: ERA5-Land reports some drizzle on about half of the days
 
-'''
-RICORDARSI NEI NOTEBOOK QUESTO
-split = get_split()
-split.define_target("t2m_anom")                  # instead of "t2m_mean"
-(X_tr, Y_tr), (X_va, Y_va), (X_te, Y_te) = split.get(split.get_features())
-
-model.fit(X_tr, Y_tr)
-clim_te = climatology_at_leads(split, X_te.index)
-pred_te = model.predict(X_te) + clim_te.to_numpy()   # forecast in °C
-Y_te_c = Y_te + clim_te                              # true t2m_mean at t+h, for metrics_table
-'''
-
 def climatology(series, trend=False, k=3, train_end=Split.TRAIN_END):
     """Smooth seasonal cycle (k annual harmonics) + optional linear trend, fitted on the train years only."""
     doy = series.index.day_of_year.to_numpy()
@@ -60,7 +48,7 @@ def lead_weights(series, horizon=Split.HORIZON, floor=0.02, train_end=Split.TRAI
     """Loss weight for each lead time h = 1..horizon (mean 1): w_h ∝ rho_h² + floor.
 
     rho_h is the lag-h autocorrelation of the target on the train years, so rho_h² is roughly the share
-    of the variance at lead h that today's value can explain (see notebooks/LSTM_2.ipynb, section 5).
+    of the variance at lead h that today's value can explain.
     Pass a deseasonalized series: split.df["t2m_anom"], np.log1p(split.df["tp_mm"]) or split.df["tp_wet"].
     Not the raw t2m_mean: the seasons give it rho ≈ 1 at every lead, and the weights would come out flat.
     """
@@ -101,7 +89,6 @@ def load_daily(path=DAILY_PATH):
 def get_split(t2m_lags=0, tp_lags=0, roll_windows=(7, 30), wet_threshold_mm=WET_MM):
     """Features at each forecast origin t, wrapped in a Split (targets: t2m_mean, t2m_anom, tp_mm, tp_wet).
 
-    Lags are off by default: they add nothing beyond today's values (notebooks/LSTM_2.ipynb, section 2).
     The parameters stay for experiments, e.g. baselines/optuna_svr.ipynb tunes them.
     The warming trend lives in t2m_clim (fitted on 1990-2017, not a feature) instead of a `year` feature.
     """

@@ -9,11 +9,7 @@ class LSTMForecaster(nn.Module):
     """Last L days (batch, L, n_features) -> one output per lead time (batch, horizon).
 
     horizon is the number of outputs: 30 for one target, 60 for temperature + rain together.
-    cell="rnn" or "gru" swaps the recurrent layer (notebooks/rnn.ipynb compares the three).
-
-    Regularized as in notebooks/LSTM_2.ipynb: Gaussian noise on the inputs (training only) and dropout
-    on the last hidden state. L2 comes from the optimizer (weight_decay in src.train_lstm.fit).
-    Inputs must be standardized, so that noise=0.1 means 0.1 standard deviations.
+    cell="rnn" or "gru" swaps the recurrent layer.
 
     positive=True ends with a softplus, for precipitation amounts (use nn.PoissonNLLLoss(log_input=False)).
     init_bias starts the outputs at climatology: logit(wet-day rate) for a rain/no-rain model trained on

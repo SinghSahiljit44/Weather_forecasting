@@ -1,8 +1,5 @@
 """Training helpers for the forecasters: lead-weighted loss and early stopping.
 
-Why each piece is there: notebooks/LSTM_2.ipynb, sections 5-6. Typical use with PyTorch
-(notebooks/rnn.ipynb is the full example):
-
     from src.data.preprocessing import get_split, lead_weights
     from src.models.lstm import LSTMForecaster
     from src.train_lstm import LeadWeighted, fit
